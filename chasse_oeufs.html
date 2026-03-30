@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chasse aux Œufs</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --jaune: #FFD84D;
+    --rose: #FF7BAC;
+    --violet: #9B5DE5;
+    --vert: #00C49A;
+    --bleu: #4ECDC4;
+    --orange: #FF9F43;
+    --bg: #FFF9EE;
+    --text: #2D2A4A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Nunito', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image: radial-gradient(circle at 10% 20%, #FFE8F5 0%, transparent 40%),
+                      radial-gradient(circle at 90% 80%, #E8F5FF 0%, transparent 40%),
+                      radial-gradient(circle at 50% 50%, #FFFBE8 0%, transparent 60%);
+  }
+
+  .floating-egg {
+    position: fixed;
+    font-size: 2rem;
+    opacity: 0.15;
+    animation: floatAround linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes floatAround {
+    0%   { transform: translateY(100vh) rotate(0deg); }
+    100% { transform: translateY(-10vh) rotate(360deg); }
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+
+  .bunny-row {
+    font-size: 3.5rem;
+    letter-spacing: 0.5rem;
+    animation: bounce 2s ease-in-out infinite;
+    display: block;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.8rem, 8vw, 5rem);
+    line-height: 1.05;
+    background: linear-gradient(135deg, var(--rose) 0%, var(--violet) 50%, var(--bleu) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0.3rem 0;
+    filter: drop-shadow(2px 3px 0 rgba(155,93,229,0.2));
+  }
+
+  .subtitle {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--orange);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ─── COUNTER BADGE ─── */
+  .counter-area {
+    display: flex;
+    justify-content: center;
+    margin: 1.5rem 0 2rem;
+  }
+
+  .counter-badge {
+    background: linear-gradient(135deg, var(--violet), var(--rose));
+    border-radius: 999px;
+    padding: 0.8rem 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 6px 24px rgba(155,93,229,0.35);
+    color: white;
+    font-weight: 800;
+    font-size: 1.1rem;
+  }
+
+  .counter-badge .nums {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .counter-badge .nums span {
+    color: var(--jaune);
+  }
+
+  /* ─── INFO CARDS ─── */
+  .info-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.2rem 1.4rem;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    border-left: 5px solid var(--c);
+    transition: transform 0.2s;
+  }
+  .card:hover { transform: translateY(-3px); }
+
+  .card-icon { font-size: 2rem; }
+  .card-text { line-height: 1.3; }
+  .card-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.5; }
+  .card-value { font-size: 1rem; font-weight: 800; }
+
+  /* ─── DISCLAIMER ─── */
+  .disclaimer {
+    background: linear-gradient(135deg, #FFF3CC, #FFE8F5);
+    border: 2px dashed var(--orange);
+    border-radius: 16px;
+    padding: 1rem 1.5rem;
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2rem;
+  }
+  .disclaimer .emoji { font-size: 1.3rem; }
+
+  /* ─── FORM ─── */
+  .form-section {
+    background: white;
+    border-radius: 24px;
+    padding: 1.8rem;
+    box-shadow: 0 6px 30px rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+  }
+
+  .form-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.5rem;
+    color: var(--violet);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  .input-wrap {
+    flex: 1;
+    min-width: 160px;
+    position: relative;
+  }
+
+  .input-wrap label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.35rem;
+    color: var(--violet);
+  }
+
+  .input-wrap input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2.5px solid #E8E0FF;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background: #FAFAFE;
+  }
+  .input-wrap input:focus {
+    border-color: var(--violet);
+    box-shadow: 0 0 0 4px rgba(155,93,229,0.12);
+    background: white;
+  }
+
+  .btn-add {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--rose), var(--violet));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 0.75rem 1.5rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 14px rgba(155,93,229,0.35);
+    white-space: nowrap;
+  }
+  .btn-add:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(155,93,229,0.4); }
+  .btn-add:active { transform: translateY(0); }
+
+  /* ─── TABLE ─── */
+  .table-section {
+    background: white;
+    border-radius: 24px;
+    padding: 1.8rem;
+    box-shadow: 0 6px 30px rgba(0,0,0,0.08);
+  }
+
+  .table-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.5rem;
+    color: var(--vert);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: #999;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .empty-state .big { font-size: 3rem; display: block; margin-bottom: 0.5rem; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead tr {
+    background: linear-gradient(135deg, var(--violet), #BF8FFF);
+    color: white;
+  }
+  thead th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  thead th:first-child { border-radius: 12px 0 0 12px; }
+  thead th:last-child { border-radius: 0 12px 12px 0; }
+
+  tbody tr {
+    border-bottom: 2px solid #F3EFFF;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-15px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody td {
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+  }
+
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.9rem;
+    color: white;
+    background: var(--violet);
+  }
+  .rank-badge.gold   { background: linear-gradient(135deg, #FFD700, #FFA500); }
+  .rank-badge.silver { background: linear-gradient(135deg, #C0C0C0, #888); }
+  .rank-badge.bronze { background: linear-gradient(135deg, #CD7F32, #8B4513); }
+
+  .egg-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #FFF3CC;
+    border-radius: 999px;
+    padding: 0.2rem 0.75rem;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: var(--orange);
+  }
+
+  .btn-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    opacity: 0.35;
+    transition: opacity 0.15s;
+    padding: 0.2rem 0.4rem;
+    border-radius: 6px;
+  }
+  .btn-del:hover { opacity: 1; background: #FFE8E8; }
+
+  /* ─── PROGRESS ─── */
+  .progress-wrap {
+    margin-top: 1.5rem;
+    background: #F3EFFF;
+    border-radius: 999px;
+    height: 22px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--vert), var(--bleu));
+    border-radius: 999px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    position: relative;
+  }
+  .progress-bar::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 6px; right: 6px; bottom: 3px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.4), transparent);
+    border-radius: 999px;
+  }
+  .progress-label {
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 800;
+    margin-top: 0.4rem;
+    color: var(--vert);
+  }
+
+  /* ─── FIREWORKS ─── */
+  .firework {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    font-size: 2rem;
+    animation: burst 1s ease-out forwards;
+  }
+  @keyframes burst {
+    0%   { opacity: 1; transform: scale(0.5) translateY(0); }
+    100% { opacity: 0; transform: scale(1.5) translateY(-60px); }
+  }
+
+  @media print {
+    body { background: white; }
+    .btn-add, .btn-del, .form-section { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating background eggs -->
+<div class="floating-egg" style="left:5%;animation-duration:12s;animation-delay:0s">🥚</div>
+<div class="floating-egg" style="left:20%;animation-duration:18s;animation-delay:3s">🐣</div>
+<div class="floating-egg" style="left:40%;animation-duration:14s;animation-delay:7s">🌸</div>
+<div class="floating-egg" style="left:65%;animation-duration:16s;animation-delay:1s">🥚</div>
+<div class="floating-egg" style="left:80%;animation-duration:11s;animation-delay:5s">🐰</div>
+<div class="floating-egg" style="left:92%;animation-duration:20s;animation-delay:9s">🌷</div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <span class="bunny-row">🐰🌷🐣🌸🐰</span>
+    <div class="title">Chasse aux Œufs !</div>
+    <div class="subtitle">Bâtiment — 5 étages — 42 œufs cachés 🥚</div>
+  </div>
+
+  <!-- COUNTER -->
+  <div class="counter-area">
+    <div class="counter-badge">
+      <span>🥚</span>
+      <div>
+        <div style="font-size:0.78rem;font-weight:700;opacity:0.8">Œufs trouvés</div>
+        <div class="nums"><span id="found-count">0</span> / 42</div>
+      </div>
+      <span id="status-emoji">🔍</span>
+    </div>
+  </div>
+
+  <!-- INFO CARDS -->
+  <div class="info-cards">
+    <div class="card" style="--c: var(--rose)">
+      <span class="card-icon">🏢</span>
+      <div class="card-text">
+        <div class="card-label">Où chercher ?</div>
+        <div class="card-value">Les 5 étages</div>
+      </div>
+    </div>
+    <div class="card" style="--c: var(--jaune)">
+      <span class="card-icon">🥚</span>
+      <div class="card-text">
+        <div class="card-label">Total caché</div>
+        <div class="card-value">42 petits œufs</div>
+      </div>
+    </div>
+    <div class="card" style="--c: var(--vert)">
+      <span class="card-icon">🎉</span>
+      <div class="card-text">
+        <div class="card-label">C'est pour</div>
+        <div class="card-value">Le fun !</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISCLAIMER -->
+  <div class="disclaimer">
+    <span class="emoji">💛</span>
+    Participation entièrement libre et sans obligation !
+    <span class="emoji">💛</span>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-section">
+    <div class="form-title">✍️ J'ai trouvé des œufs !</div>
+    <div class="form-row">
+      <div class="input-wrap">
+        <label for="name-input">Ton prénom</label>
+        <input id="name-input" type="text" placeholder="ex. Marie" maxlength="30" autocomplete="off">
+      </div>
+      <div class="input-wrap" style="max-width:140px">
+        <label for="count-input">Combien ?</label>
+        <input id="count-input" type="number" placeholder="0" min="1" max="43">
+      </div>
+      <button class="btn-add" onclick="addEntry()">+ Ajouter 🐣</button>
+    </div>
+    <div id="form-error" style="color:#E74C3C;font-size:0.85rem;font-weight:700;margin-top:0.5rem;display:none"></div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-section">
+    <div class="table-title">🏆 Tableau des chasseurs</div>
+    <div id="empty-state" class="empty-state">
+      <span class="big">🔍</span>
+      La chasse commence… soyez le premier à trouver un œuf !
+    </div>
+    <div id="table-wrap" style="display:none">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Prénom</th>
+            <th>🥚 Œufs</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+      <div class="progress-wrap" style="margin-top:1.2rem">
+        <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+      </div>
+      <div class="progress-label" id="progress-label">0 / 43 œufs trouvés</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL = 42;
+  let entries = JSON.parse(localStorage.getItem('eggs_entries') || '[]');
+
+  function save() {
+    localStorage.setItem('eggs_entries', JSON.stringify(entries));
+  }
+
+  function getRankClass(i) {
+    if (i === 0) return 'gold';
+    if (i === 1) return 'silver';
+    if (i === 2) return 'bronze';
+    return '';
+  }
+
+  function totalFound() {
+    return entries.reduce((s, e) => s + e.count, 0);
+  }
+
+  function render() {
+    const found = totalFound();
+    document.getElementById('found-count').textContent = found;
+    document.getElementById('status-emoji').textContent =
+      found >= TOTAL ? '🎊' : found > 0 ? '🏃' : '🔍';
+
+    const sorted = [...entries].sort((a, b) => b.count - a.count);
+    const tbody = document.getElementById('table-body');
+    const empty = document.getElementById('empty-state');
+    const wrap  = document.getElementById('table-wrap');
+
+    if (entries.length === 0) {
+      empty.style.display = 'block';
+      wrap.style.display  = 'none';
+      return;
+    }
+    empty.style.display = 'none';
+    wrap.style.display  = 'block';
+
+    tbody.innerHTML = sorted.map((e, i) => `
+      <tr>
+        <td><span class="rank-badge ${getRankClass(i)}">${i + 1}</span></td>
+        <td>${e.name}</td>
+        <td><span class="egg-count">🥚 ${e.count}</span></td>
+        <td><button class="btn-del" onclick="removeEntry(${e.id})" title="Supprimer">🗑</button></td>
+      </tr>
+    `).join('');
+
+    const pct = Math.min(100, Math.round(found / TOTAL * 100));
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('progress-label').textContent =
+      found >= TOTAL
+        ? '🎊 Tous les œufs ont été trouvés ! Joyeuses Pâques !'
+        : `${found} / ${TOTAL} œufs trouvés (${pct}%)`;
+  }
+
+  function addEntry() {
+    const nameEl  = document.getElementById('name-input');
+    const countEl = document.getElementById('count-input');
+    const err     = document.getElementById('form-error');
+
+    const name  = nameEl.value.trim();
+    const count = parseInt(countEl.value);
+
+    err.style.display = 'none';
+
+    if (!name) {
+      err.textContent = '👆 Merci d\'entrer ton prénom !';
+      err.style.display = 'block';
+      nameEl.focus();
+      return;
+    }
+    if (!count || count < 1) {
+      err.textContent = '👆 Combien d\'œufs as-tu trouvé ?';
+      err.style.display = 'block';
+      countEl.focus();
+      return;
+    }
+    const total = totalFound() + count;
+    if (total > TOTAL) {
+      err.textContent = `⚠️ Il ne reste que ${TOTAL - totalFound()} œuf(s) à trouver !`;
+      err.style.display = 'block';
+      return;
+    }
+
+    entries.push({ id: Date.now(), name, count });
+    save();
+    nameEl.value  = '';
+    countEl.value = '';
+    render();
+    spawnFireworks();
+  }
+
+  function removeEntry(id) {
+    const pwd = prompt('🔒 Mot de passe administrateur :');
+    if (pwd === null) return;
+    if (pwd !== 'paques2025') {
+      alert('❌ Mot de passe incorrect.');
+      return;
+    }
+    entries = entries.filter(e => e.id !== id);
+    save();
+    render();
+  }
+
+  function spawnFireworks() {
+    const emojis = ['🥚','🐣','🌸','🌷','🎉','✨','🎊'];
+    for (let i = 0; i < 6; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'firework';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = (20 + Math.random() * 60) + 'vw';
+        el.style.top  = (30 + Math.random() * 40) + 'vh';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1000);
+      }, i * 120);
+    }
+  }
+
+  // Enter key support
+  document.getElementById('name-input').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('count-input').focus(); });
+  document.getElementById('count-input').addEventListener('keydown', e => { if (e.key === 'Enter') addEntry(); });
+
+  render();
+</script>
+</body>
+</html>
